@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homepage Mirror Brainstorm</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-soft: #f8fafc;
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --ink: #0f172a;
+        --muted: #667085;
+        --muted-2: #475467;
+        --accent: #111827;
+        --blue: #2563eb;
+        --green: #16a34a;
+        --amber: #d97706;
+        --red: #dc2626;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, #fafbfc 0%, #f3f5f8 100%);
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        width: min(1220px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 0;
+      }
+
+      .brand {
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.03em;
+      }
+
+      .search {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 220px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: var(--muted);
+      }
+
+      .search kbd {
+        margin-left: auto;
+        font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 8px;
+        padding: 4px 7px;
+        background: #fff;
+        color: var(--muted-2);
+      }
+
+      .toplinks {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: var(--muted-2);
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .hero {
+        padding: 26px 0 10px;
+        text-align: center;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(38px, 6vw, 64px);
+        line-height: 1.02;
+        letter-spacing: -0.05em;
+      }
+
+      .hero p {
+        max-width: 900px;
+        margin: 14px auto 18px;
+        color: var(--muted-2);
+        font-size: clamp(18px, 2vw, 24px);
+        line-height: 1.45;
+      }
+
+      .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: #111827;
+        color: #fff;
+        font-weight: 700;
+      }
+
+      .section {
+        margin-top: 28px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.03em;
+      }
+
+      .section-head p,
+      .section-head span {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .tri-columns {
+        display: grid;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .view-grid .tri-columns {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .view-list .tri-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .column-panel {
+        background: transparent;
+      }
+
+      .column-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .role-pill,
+      .platform-pill {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 15px 16px;
+        min-height: 74px;
+      }
+
+      .role-pill strong,
+      .platform-pill strong {
+        display: block;
+        font-size: 15px;
+        margin-bottom: 6px;
+      }
+
+      .role-pill span,
+      .platform-pill span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .skillset-card,
+      .ad-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 18px;
+      }
+
+      .skillset-meta {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .skillset-card h3,
+      .ad-card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+
+      .skillset-card p,
+      .ad-card p {
+        margin: 0;
+        color: var(--muted-2);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      .platform-row {
+        display: grid;
+        grid-template-columns: 1.25fr 1.25fr repeat(8, minmax(0, .75fr));
+        gap: 10px;
+      }
+
+      .platform-pill.featured {
+        background: #fff;
+        border-color: var(--line-strong);
+      }
+
+      .ad-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .ad-card .price {
+        color: #111827;
+        font-weight: 800;
+        font-size: 28px;
+        white-space: nowrap;
+      }
+
+      .subnav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .subnav a {
+        font-size: 14px;
+        color: var(--muted-2);
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.6);
+      }
+
+      .stream-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 26px 0 14px;
+      }
+
+      .tabs,
+      .view-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px;
+      }
+
+      .tab,
+      .view-btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        color: var(--muted-2);
+        font-size: 14px;
+        font-weight: 600;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .tab.active,
+      .view-btn.active {
+        background: #111827;
+        color: #fff;
+      }
+
+      .browse-title {
+        margin: 0 0 16px;
+        font-size: 28px;
+        letter-spacing: -0.04em;
+      }
+
+      .card-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .view-grid .card-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .view-list .card-list {
+        grid-template-columns: 1fr;
+      }
+
+      .skill-card {
+        display: grid;
+        gap: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 18px;
+      }
+
+      .view-grid .skill-card {
+        grid-template-columns: 1fr;
+        align-content: start;
+      }
+
+      .view-list .skill-card {
+        grid-template-columns: 1.45fr 1fr;
+      }
+
+      .skill-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .owner-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #111827;
+      }
+
+      .stars {
+        color: var(--muted-2);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .skill-name {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.04em;
+      }
+
+      .view-grid .skill-name {
+        font-size: 22px;
+      }
+
+      .skill-desc {
+        margin: 0;
+        color: var(--muted-2);
+        line-height: 1.65;
+        font-size: 15px;
+      }
+
+      .view-grid .skill-desc {
+        font-size: 14px;
+      }
+
+      .metric-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .metric-box {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        background: var(--surface-soft);
+      }
+
+      .metric-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .metric-title {
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .metric-score {
+        font-size: 26px;
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+      }
+
+      .metric-label {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .metric-label.good { color: var(--green); }
+      .metric-label.fair { color: var(--amber); }
+      .metric-label.bad { color: var(--red); }
+
+      .metric-meta {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .metric-breakdown {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        color: var(--muted-2);
+        font-size: 12px;
+      }
+
+      .metric-link {
+        margin-top: 10px;
+        color: var(--blue);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .note {
+        margin: 28px 0 60px;
+        padding: 18px 20px;
+        border-radius: 18px;
+        background: #111827;
+        color: #fff;
+      }
+
+      .note strong {
+        color: #93c5fd;
+      }
+
+      @media (max-width: 1080px) {
+        .view-grid .tri-columns,
+        .view-list .tri-columns { grid-template-columns: 1fr; }
+        .platform-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .view-grid .card-list,
+        .view-list .card-list { grid-template-columns: 1fr; }
+        .view-grid .skill-card,
+        .view-list .skill-card { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 760px) {
+        .topbar { flex-wrap: wrap; }
+        .search { order: 3; width: 100%; }
+        .toplinks { width: 100%; overflow: auto; }
+        .stream-head { flex-direction: column; align-items: flex-start; }
+        .tri-columns,
+        .platform-row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body class="view-grid">
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">findskill.top</div>
+        <div class="search">
+          <span>Search skills</span>
+          <kbd>⌘K</kbd>
+        </div>
+        <nav class="toplinks">
+          <a href="#">Install</a>
+          <a href="#">Readme</a>
+          <a href="#">Browse</a>
+          <a href="#">Toggle theme</a>
+          <a href="#">Sign in</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <h1>AI Agent Skills Directory</h1>
+        <p>Find and install 106,000+ skills for Claude Code, Cursor, Copilot, Windsurf, Codex, Zed, and 20+ AI tools</p>
+        <a class="hero-cta" href="#">Install any skill with /learn &nbsp; /learn @owner/skill-name</a>
+      </section>
+
+      <section class="section tri-columns">
+        <div class="column-panel">
+          <div class="section-head">
+            <h2>Skills by Role</h2>
+            <span>Browse more</span>
+          </div>
+          <div class="column-list">
+            <div class="role-pill"><strong>Development & Engineering</strong><span>123,323 skills</span></div>
+            <div class="role-pill"><strong>Product Management</strong><span>39,098 skills</span></div>
+            <div class="role-pill"><strong>Data & Analytics</strong><span>26,332 skills</span></div>
+            <div class="role-pill"><strong>Marketing</strong><span>25,697 skills</span></div>
+            <div class="role-pill"><strong>Operations</strong><span>19,009 skills</span></div>
+            <div class="role-pill"><strong>Sales</strong><span>13,410 skills</span></div>
+            <div class="role-pill"><strong>Design</strong><span>11,419 skills</span></div>
+            <div class="role-pill"><strong>Education & Research</strong><span>7,522 skills</span></div>
+          </div>
+        </div>
+
+        <div class="column-panel">
+          <div class="section-head">
+            <div>
+              <h2>Skillsets</h2>
+              <p>Curated bundles of skills you can install together.</p>
+            </div>
+            <span>Create Skillset · Browse all</span>
+          </div>
+          <div class="column-list">
+            <div class="skillset-card">
+              <div class="skillset-meta">12 skills · TojotheTerror</div>
+              <h3>Claude Skills</h3>
+              <p>Skills for use with Claude.ai and Claude Code, grouped as a ready-to-install starter set.</p>
+            </div>
+            <div class="skillset-card">
+              <div class="skillset-meta">5 skills · romainsimon</div>
+              <h3>Paperasse</h3>
+              <p>Automation-oriented bundle for bureaucracy, accounting, controls, and repetitive paperwork tasks.</p>
+            </div>
+            <div class="skillset-card">
+              <div class="skillset-meta">15 skills · 丁梽豪</div>
+              <h3>marketing skills</h3>
+              <p>Market expansion skills covering analysis, product messaging, content production, and promotion workflows.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="column-panel">
+          <div class="section-head">
+            <h2>Skills by Platform</h2>
+          </div>
+          <div class="column-list">
+            <div class="platform-pill featured"><strong>Claude Code</strong><span>Anthropic</span></div>
+            <div class="platform-pill featured"><strong>OpenClaw</strong><span>Open-source</span></div>
+            <div class="platform-pill"><strong>Cursor</strong><span>IDE</span></div>
+            <div class="platform-pill"><strong>GitHub Copilot</strong><span>GitHub</span></div>
+            <div class="platform-pill"><strong>Windsurf</strong><span>IDE</span></div>
+            <div class="platform-pill"><strong>Codex</strong><span>OpenAI</span></div>
+            <div class="platform-pill"><strong>Mistral Vibe</strong><span>Agent</span></div>
+            <div class="platform-pill"><strong>Cline</strong><span>VS Code</span></div>
+            <div class="platform-pill"><strong>Amp</strong><span>CLI</span></div>
+            <div class="platform-pill"><strong>Manus</strong><span>Agent</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="ad-card">
+          <div>
+            <h3>AI Agent Creative Toolkit</h3>
+            <p>150 AI actors. 220+ visual styles. 50+ models. Zero prompt engineering. This block exists because the reference homepage inserts a commercial / highlighted card between platform pills and the browse stream.</p>
+          </div>
+          <div class="price">$49</div>
+        </div>
+      </section>
+
+      <nav class="subnav">
+        <a href="#">Install</a>
+        <a href="#">Readme</a>
+        <a href="#">Submit</a>
+        <a href="#">Quality</a>
+        <a href="#">Security</a>
+        <a href="#">Docs</a>
+        <a href="#">Agents</a>
+        <a href="#">Plugins</a>
+        <a href="#">Creators</a>
+        <a href="#">Reviews</a>
+        <a href="#">Blog</a>
+        <a href="#">Advertise</a>
+      </nav>
+
+      <div class="stream-head">
+        <div class="tabs">
+          <span class="tab">Top</span>
+          <span class="tab active">Trending</span>
+          <span class="tab">Hot</span>
+          <span class="tab">Latest</span>
+        </div>
+        <div class="view-switch">
+          <button type="button" class="view-btn active" data-view="grid">Grid view</button>
+          <button type="button" class="view-btn" data-view="list">List view</button>
+        </div>
+      </div>
+
+      <h2 class="browse-title">Browse AI Agent Skills for Claude Code, Cursor, Copilot, and More</h2>
+
+      <section class="card-list">
+        <article class="skill-card">
+          <div>
+            <div class="skill-header">
+              <div class="owner-row">
+                <span class="dot"></span>
+                <span>openclaw /</span>
+              </div>
+              <span class="stars">276.7K</span>
+            </div>
+            <h3 class="skill-name">acp-router</h3>
+            <p class="skill-desc">Routes plain-language requests for various coding agents into OpenClaw ACP runtime sessions or direct acpx-driven sessions. This card is intentionally dense: owner, repo stars, summary, quality score, security score, sub-scores, and audit/review links all sit in the same scan path.</p>
+          </div>
+          <div class="metric-stack">
+            <div class="metric-box">
+              <div class="metric-top">
+                <div>
+                  <div class="metric-title">Quality Score</div>
+                  <div class="metric-meta">Excellent · Mar 19, 2026</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric-score">83</div>
+                  <div class="metric-label good">83 / 100</div>
+                </div>
+              </div>
+              <div class="metric-breakdown">
+                <span>Discovery 2</span>
+                <span>Implementation 3</span>
+                <span>Structure 3</span>
+                <span>Expertise 2</span>
+                <span>Tool wrapper pattern</span>
+              </div>
+              <div class="metric-link">Read full quality review</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <div>
+                  <div class="metric-title">Security Score</div>
+                  <div class="metric-meta">Audited on Mar 3, 2026</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric-score">25</div>
+                  <div class="metric-label bad">25 / 100</div>
+                </div>
+              </div>
+              <div class="metric-breakdown">
+                <span>3 high</span>
+                <span>6 medium</span>
+              </div>
+              <div class="metric-link">Read full security audit</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div>
+            <div class="skill-header">
+              <div class="owner-row">
+                <span class="dot"></span>
+                <span>openclaw /</span>
+              </div>
+              <span class="stars">276.7K</span>
+            </div>
+            <h3 class="skill-name">feishu-wiki</h3>
+            <p class="skill-desc">Facilitates navigation and management of Feishu knowledge bases, enabling users to create, move, and edit wiki pages efficiently. Compared with your current site, the key shift is that the score modules are first-class content, not secondary metadata hidden below the fold.</p>
+          </div>
+          <div class="metric-stack">
+            <div class="metric-box">
+              <div class="metric-top">
+                <div>
+                  <div class="metric-title">Quality Score</div>
+                  <div class="metric-meta">Good · Mar 19, 2026</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric-score">75</div>
+                  <div class="metric-label good">75 / 100</div>
+                </div>
+              </div>
+              <div class="metric-breakdown">
+                <span>Discovery 2</span>
+                <span>Implementation 2</span>
+                <span>Structure 3</span>
+                <span>Expertise 2</span>
+              </div>
+              <div class="metric-link">Read full quality review</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <div>
+                  <div class="metric-title">Security Score</div>
+                  <div class="metric-meta">Audited on Feb 28, 2026</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric-score">99</div>
+                  <div class="metric-label good">99 / 100</div>
+                </div>
+              </div>
+              <div class="metric-breakdown">
+                <span>1 low</span>
+              </div>
+              <div class="metric-link">Read full security audit</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div>
+            <div class="skill-header">
+              <div class="owner-row">
+                <span class="dot"></span>
+                <span>obra /</span>
+              </div>
+              <span class="stars">87.3K</span>
+            </div>
+            <h3 class="skill-name">systematic-debugging</h3>
+            <p class="skill-desc">Provides a systematic approach to debugging technical issues by emphasizing root cause investigation before proposing fixes. This example shows how higher-trust cards should still preserve the same dense two-block score anatomy as lower-trust cards.</p>
+          </div>
+          <div class="metric-stack">
+            <div class="metric-box">
+              <div class="metric-top">
+                <div>
+                  <div class="metric-title">Quality Score</div>
+                  <div class="metric-meta">Excellent · Mar 18, 2026</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric-score">100</div>
+                  <div class="metric-label good">100 / 100</div>
+                </div>
+              </div>
+              <div class="metric-breakdown">
+                <span>Discovery 3</span>
+                <span>Implementation 3</span>
+                <span>Structure 3</span>
+                <span>Expertise 3</span>
+                <span>Pipeline pattern</span>
+              </div>
+              <div class="metric-link">Read full quality review</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <div>
+                  <div class="metric-title">Security Score</div>
+                  <div class="metric-meta">Audited on Mar 17, 2026</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric-score">85</div>
+                  <div class="metric-label fair">85 / 100</div>
+                </div>
+              </div>
+              <div class="metric-breakdown">
+                <span>3 medium</span>
+              </div>
+              <div class="metric-link">Read full security audit</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="note">
+        <strong>请先点右上角切换：</strong> `Grid view` 时上面三块应为三列、下面 skills 也应为三列；`List view` 时上面三块和下面 skills 都应改成单列。
+        看完后在终端回我：`A` = 联动逻辑对了；`B` = 还不对。
+      </section>
+    </div>
+    <script>
+      const body = document.body;
+      const buttons = Array.from(document.querySelectorAll("[data-view]"));
+
+      function setView(view) {
+        body.classList.toggle("view-grid", view === "grid");
+        body.classList.toggle("view-list", view === "list");
+        buttons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.view === view);
+        });
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => setView(button.dataset.view));
+      });
+
+      setView("grid");
+    </script>
+  </body>
+</html>

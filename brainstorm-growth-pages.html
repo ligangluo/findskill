@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remaining Pages Mirror</title>
+    <style>
+      :root {
+        --bg: #0a0c10;
+        --surface: #12161d;
+        --surface-2: #161b23;
+        --surface-3: #0f1318;
+        --line: #252b35;
+        --line-soft: #1d222b;
+        --text: #f5f7fb;
+        --muted: #a3acbb;
+        --muted-2: #778091;
+        --accent: #f59e0b;
+        --accent-soft: rgba(245, 158, 11, 0.12);
+        --green: #22c55e;
+        --green-soft: rgba(34, 197, 94, 0.12);
+        --yellow: #facc15;
+        --yellow-soft: rgba(250, 204, 21, 0.12);
+        --red: #ef4444;
+        --red-soft: rgba(239, 68, 68, 0.12);
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top, rgba(245, 158, 11, 0.06), transparent 28%),
+          linear-gradient(180deg, #090b0f 0%, #08090d 100%);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid var(--line-soft);
+        backdrop-filter: blur(18px);
+        background: rgba(10, 12, 16, 0.86);
+      }
+
+      .topbar-inner,
+      .wrap {
+        width: min(1240px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f59e0b, #fb923c);
+        color: #1f1403;
+        font-weight: 900;
+      }
+
+      .search {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+      }
+
+      .search input {
+        width: 100%;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 0 76px 0 14px;
+        outline: none;
+      }
+
+      .search kbd {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 3px 6px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .nav a {
+        display: inline-flex;
+        align-items: center;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .nav .sign {
+        border: 1px solid rgba(245, 158, 11, 0.32);
+        color: #ffd493;
+      }
+
+      .wrap {
+        padding: 24px 0 56px;
+      }
+
+      .notice {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 158, 11, 0.18);
+        background: var(--accent-soft);
+        color: #ffdba4;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 18px 0 24px;
+      }
+
+      .jump a {
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .mock-page {
+        margin-bottom: 28px;
+        padding: 22px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.015));
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      }
+
+      .page-tag {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 16px;
+        color: #ffd493;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .page-shell {
+        border: 1px solid var(--line-soft);
+        border-radius: 20px;
+        background: rgba(10, 12, 16, 0.38);
+        padding: 24px;
+      }
+
+      .doc-page {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .center-page {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .narrow-page {
+        max-width: 840px;
+        margin: 0 auto;
+      }
+
+      .doc-center {
+        text-align: center;
+      }
+
+      .doc-title {
+        margin: 0 0 10px;
+        font-size: 36px;
+        line-height: 1.04;
+        letter-spacing: -0.05em;
+      }
+
+      .doc-title.small {
+        font-size: 30px;
+      }
+
+      .doc-lead {
+        margin: 0;
+        color: #cad2de;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .doc-kicker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .platform-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.05);
+        font-size: 14px;
+        font-weight: 900;
+      }
+
+      .poster {
+        width: 240px;
+        height: 240px;
+        margin: 26px auto;
+        border-radius: 28px;
+        border: 1px solid var(--line);
+        background:
+          radial-gradient(circle at 40% 35%, rgba(245, 158, 11, 0.22), transparent 30%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+        display: grid;
+        place-items: center;
+        color: #ffd493;
+        font-size: 28px;
+        font-weight: 900;
+      }
+
+      .prose {
+        color: #d4dbe6;
+        font-size: 15px;
+        line-height: 1.85;
+      }
+
+      .prose p,
+      .prose h3,
+      .prose ul,
+      .prose ol,
+      .prose table {
+        margin: 0 0 18px;
+      }
+
+      .prose h3 {
+        font-size: 22px;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+
+      .prose ul,
+      .prose ol {
+        padding-left: 20px;
+      }
+
+      .code {
+        margin: 12px 0 18px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--surface-3);
+        font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #eef3fb;
+        white-space: pre-wrap;
+      }
+
+      .install-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .install-card strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 14px;
+      }
+
+      .install-card code {
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--muted);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .platform-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin: 18px 0 20px;
+      }
+
+      .platform-item {
+        min-height: 96px;
+        padding: 12px 10px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+      }
+
+      .platform-badge {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #ffd493;
+        font-size: 15px;
+        font-weight: 900;
+      }
+
+      .platform-item span:last-child {
+        font-size: 12px;
+        color: #d5dce6;
+        line-height: 1.35;
+      }
+
+      .detail-card,
+      .form-card,
+      .list-card,
+      .review-card,
+      .cta-box {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .detail-card {
+        padding: 18px;
+      }
+
+      .detail-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 800;
+      }
+
+      .feature-stack {
+        display: grid;
+        gap: 28px;
+        margin-top: 22px;
+      }
+
+      .feature-row {
+        display: flex;
+        gap: 16px;
+      }
+
+      .feature-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: rgba(245, 158, 11, 0.08);
+        color: #ffd493;
+        border: 1px solid rgba(245, 158, 11, 0.14);
+        font-size: 16px;
+        font-weight: 900;
+      }
+
+      .feature-copy h4,
+      .section-title {
+        margin: 0 0 8px;
+        font-size: 22px;
+        letter-spacing: -0.03em;
+      }
+
+      .feature-copy p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      .mini-metrics {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .metric {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        text-align: center;
+      }
+
+      .metric strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 20px;
+        letter-spacing: -0.04em;
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .step {
+        text-align: center;
+      }
+
+      .step-no {
+        width: 42px;
+        height: 42px;
+        margin: 0 auto 12px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: #f5f7fb;
+        color: #0b0d12;
+        font-size: 14px;
+        font-weight: 900;
+      }
+
+      .step strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .step span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .search-line {
+        position: relative;
+        max-width: 420px;
+        margin: 20px 0 24px;
+      }
+
+      .search-line input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 0 14px 0 42px;
+        outline: none;
+      }
+
+      .search-line::before {
+        content: "⌕";
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+      }
+
+      .header-row {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .header-row .doc-title.small {
+        margin-bottom: 6px;
+      }
+
+      .action-btn {
+        height: 42px;
+        padding: 0 16px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .action-btn.primary {
+        background: var(--accent);
+        color: #1d1304;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .skillset-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 210px;
+        padding: 16px;
+      }
+
+      .skillset-title {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.4;
+      }
+
+      .owner-line {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .skillset-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .meta-line {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .score-pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .pill.green {
+        color: #86efac;
+        background: var(--green-soft);
+        border-color: rgba(34, 197, 94, 0.2);
+      }
+
+      .pill.yellow {
+        color: #fde047;
+        background: var(--yellow-soft);
+        border-color: rgba(250, 204, 21, 0.2);
+      }
+
+      .pill.red {
+        color: #fca5a5;
+        background: var(--red-soft);
+        border-color: rgba(239, 68, 68, 0.2);
+      }
+
+      .review-list {
+        display: grid;
+      }
+
+      .review-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 18px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .review-main {
+        display: flex;
+        gap: 12px;
+      }
+
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: linear-gradient(135deg, #fb923c, #ef4444);
+        flex-shrink: 0;
+      }
+
+      .review-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+        font-size: 12px;
+      }
+
+      .review-stars {
+        color: var(--accent);
+        letter-spacing: 1px;
+      }
+
+      .review-body {
+        color: #d6dde8;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .review-card {
+        padding: 14px;
+      }
+
+      .review-card .skillset-title {
+        font-size: 14px;
+      }
+
+      .segmented {
+        display: flex;
+        gap: 1px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        margin-bottom: 16px;
+      }
+
+      .segmented span {
+        flex: 1;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .segmented .active {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+      }
+
+      .input-row {
+        position: relative;
+      }
+
+      .input-row input {
+        width: 100%;
+        height: 48px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 0 14px 0 44px;
+        outline: none;
+      }
+
+      .input-row::before {
+        content: "⌘";
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .help-text {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .submit-btn {
+        margin-top: 16px;
+        width: 100%;
+        height: 48px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .number-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .num-item {
+        display: flex;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .num-dot {
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: #f5f7fb;
+        color: #0a0c10;
+        font-size: 11px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+
+      .cta-box {
+        margin-top: 26px;
+        padding: 26px 24px;
+        text-align: center;
+      }
+
+      .footer-note {
+        padding: 18px 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(245, 158, 11, 0.18);
+        background: rgba(245, 158, 11, 0.08);
+        color: #f6d7a6;
+        line-height: 1.75;
+      }
+
+      .footer-note strong {
+        color: #fff1d2;
+      }
+
+      @media (max-width: 1100px) {
+        .topbar-inner {
+          flex-wrap: wrap;
+        }
+
+        .nav {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        .platform-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .review-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .grid-3,
+        .mini-metrics,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+
+        .platform-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .header-row {
+          display: block;
+        }
+
+        .action-btn {
+          margin-top: 14px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .topbar-inner,
+        .wrap {
+          width: min(100% - 24px, 1240px);
+        }
+
+        .mock-page,
+        .page-shell {
+          padding: 16px;
+        }
+
+        .doc-title {
+          font-size: 28px;
+        }
+
+        .doc-title.small {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <strong>findskill.top</strong>
+        </div>
+        <label class="search">
+          <input type="search" value="" placeholder="Search..." />
+          <kbd>⌘K</kbd>
+        </label>
+        <nav class="nav">
+          <a href="#install">Install</a>
+          <a href="#codex">Codex</a>
+          <a href="#creators">Creators</a>
+          <a href="#skillsets">Skillsets</a>
+          <a href="#reviews">Reviews</a>
+          <a class="sign" href="#submit">Submit</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="notice">Remaining Pages Mirror</div>
+      <nav class="jump">
+        <a href="#install">Install</a>
+        <a href="#codex">Platform Landing</a>
+        <a href="#creators">Creators</a>
+        <a href="#skillsets">Skillsets</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#submit">Submit</a>
+      </nav>
+
+      <section class="mock-page" id="install">
+        <div class="page-tag">Install</div>
+        <div class="page-shell">
+          <article class="doc-page">
+            <header class="doc-center">
+              <h2 class="doc-title">Teach your agent anything with /learn</h2>
+            </header>
+
+            <div class="poster">/learn</div>
+
+            <div class="prose">
+              <p>
+                The <code>/learn</code> command gives your AI agent access to 100,000+ skills from agentskill.sh right
+                inside your editor or chat. Search, install, and manage skills mid-conversation.
+              </p>
+              <p>Need your agent to handle SEO? Just type:</p>
+              <div class="code">/learn seo</div>
+              <p>Your agent searches 100,000+ skills, suggests the best matches, and installs the one you pick.</p>
+              <div class="code">/learn @anthropic/seo-content-optimizer</div>
+
+              <h3>Why Use the /learn Command?</h3>
+              <ul>
+                <li><strong>Two-layer security.</strong> Server-side scanning plus client-side verification before install.</li>
+                <li><strong>Feedback loop.</strong> Agents auto-rate skills after use so good skills rise and broken ones sink.</li>
+                <li><strong>Version tracking.</strong> Installed skills track content SHA and prompt on update.</li>
+                <li><strong>Search broadly.</strong> Search 100,000+ skills mid-conversation without leaving the editor.</li>
+              </ul>
+
+              <h3>How to Install the /learn Command</h3>
+              <p>Pick the method that matches your setup.</p>
+            </div>
+
+            <div class="platform-grid">
+              <div class="platform-item"><div class="platform-badge">CC</div><span>Claude Code</span></div>
+              <div class="platform-item"><div class="platform-badge">CD</div><span>Claude Desktop</span></div>
+              <div class="platform-item"><div class="platform-badge">CW</div><span>Claude Cowork</span></div>
+              <div class="platform-item"><div class="platform-badge">M</div><span>Manus</span></div>
+              <div class="platform-item"><div class="platform-badge">A</div><span>Amp</span></div>
+              <div class="platform-item"><div class="platform-badge">OC</div><span>OpenClaw</span></div>
+              <div class="platform-item"><div class="platform-badge">CU</div><span>Cursor</span></div>
+              <div class="platform-item"><div class="platform-badge">GH</div><span>GitHub Copilot</span></div>
+              <div class="platform-item"><div class="platform-badge">W</div><span>Windsurf</span></div>
+              <div class="platform-item"><div class="platform-badge">CX</div><span>Codex</span></div>
+            </div>
+
+            <div class="detail-card">
+              <p class="detail-title">Option 1: Claude Code Plugin (Recommended)</p>
+              <p class="muted">If you're using Claude Code (version 1.0.33+), this is the fastest way.</p>
+              <div class="code">/plugin marketplace add https://agentskill.sh/marketplace.json
+/plugin install learn@agentskill-sh</div>
+              <p class="muted">
+                The <code>/learn</code> command is then available in all projects and Claude Code handles updates.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="mock-page" id="codex">
+        <div class="page-tag">Codex</div>
+        <div class="page-shell">
+          <article class="doc-page">
+            <div class="doc-kicker">
+              <div class="platform-icon">CX</div>
+              <div>
+                <h2 class="doc-title small" style="margin-bottom: 4px;">How to Install Skills for OpenAI Codex</h2>
+              </div>
+            </div>
+
+            <div class="install-card">
+              <div class="platform-icon" style="width: 40px; height: 40px;">/</div>
+              <div style="min-width: 0; flex: 1;">
+                <strong>Install any skill with /learn</strong>
+                <code>/learn @owner/skill-name</code>
+              </div>
+              <span style="color: var(--accent);">›</span>
+            </div>
+
+            <div class="prose">
+              <h3>Install the /learn Command</h3>
+              <p>The fastest way to add skills to Codex is the <code>/learn</code> command:</p>
+              <div class="code">git clone https://github.com/agentskill-sh/learn.git ~/.codex/skills/learn</div>
+              <p>Then in any Codex session:</p>
+              <div class="code">/learn seo                              # Search for skills
+/learn @anthropic/seo-content-optimizer # Install specific skill
+/learn trending                         # See popular skills</div>
+
+              <h3>Manual Installation</h3>
+              <ol>
+                <li>Browse skills on agentskill.sh</li>
+                <li>Download the skill ZIP</li>
+                <li>Extract to <code>~/.codex/skills/[skill-name]/</code></li>
+              </ol>
+
+              <h3>Using AGENTS.md for Project Skills</h3>
+              <ul>
+                <li>How to navigate your codebase</li>
+                <li>Which commands to run for testing</li>
+                <li>Your project's coding standards</li>
+                <li>Preferred patterns and conventions</li>
+              </ul>
+
+              <h3>How Codex Uses Skills</h3>
+              <ul>
+                <li><strong>Task-specific workflows:</strong> code review, testing, deployment, documentation</li>
+                <li><strong>Domain expertise:</strong> SEO, frontend design, database optimization</li>
+                <li><strong>Team conventions:</strong> coding standards, review processes, testing requirements</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="mock-page" id="creators">
+        <div class="page-tag">Creators</div>
+        <div class="page-shell">
+          <section class="center-page">
+            <header class="doc-center" style="margin-bottom: 52px;">
+              <h2 class="doc-title">Publish your skills. Grow your audience.</h2>
+              <p class="doc-lead" style="max-width: 640px; margin: 0 auto 24px;">
+                agentskill.sh gives you analytics, verification, and distribution for every skill you publish.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <a class="action-btn primary" href="#">Connect GitHub</a>
+                <a class="action-btn" href="#" style="border: 1px solid var(--line); color: var(--text);">Explore the dashboard</a>
+              </div>
+            </header>
+
+            <section style="margin-bottom: 52px;">
+              <h3 class="section-title">Why publish on agentskill.sh</h3>
+              <p class="doc-lead" style="font-size: 15px; margin-bottom: 24px;">Dropping a SKILL.md in your repo works, but nobody finds it.</p>
+
+              <div class="feature-stack">
+                <div class="feature-row">
+                  <div class="feature-icon">↻</div>
+                  <div class="feature-copy">
+                    <h4>Users always get the latest version</h4>
+                    <p>We track content hash, auto-sync within 24 hours, and support instant sync with webhooks.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">✎</div>
+                  <div class="feature-copy">
+                    <h4>Agents leave reviews automatically</h4>
+                    <p>After using a skill, AI agents rate it and leave feedback. You get real signal without forms.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">🛡</div>
+                  <div class="feature-copy">
+                    <h4>Security score builds trust</h4>
+                    <p>Every skill is scanned for prompt injection, credential harvesting, and other risks.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">▥</div>
+                  <div class="feature-copy">
+                    <h4>See how your skills perform</h4>
+                    <p>Install trends, platform breakdown, ratings, and 30-day stats. All in one dashboard.</p>
+                    <div class="mini-metrics">
+                      <div class="metric"><strong>12</strong><span>Skills</span></div>
+                      <div class="metric"><strong>2,847</strong><span>Installs</span></div>
+                      <div class="metric"><strong>341</strong><span>30d</span></div>
+                      <div class="metric"><strong>4.8</strong><span>Rating</span></div>
+                      <div class="metric"><strong>56</strong><span>Reviews</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">✓</div>
+                  <div class="feature-copy">
+                    <h4>Get verified as the author</h4>
+                    <p>Connect your GitHub account and your skills are auto-claimed. A verified badge appears on every skill page.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">□</div>
+                  <div class="feature-copy">
+                    <h4>Bundle skills into skillsets</h4>
+                    <p>Create curated bundles that others can install with one command and track each install.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section style="margin-bottom: 52px;">
+              <h3 class="section-title">For teams and companies</h3>
+              <div class="feature-stack" style="gap: 22px; margin-top: 20px;">
+                <div class="feature-row">
+                  <div class="feature-icon">⚡</div>
+                  <div class="feature-copy">
+                    <h4>Turn your docs into an install command</h4>
+                    <p>Package API docs, SDK patterns, and best practices as a skill so an agent can use your product instantly.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">👥</div>
+                  <div class="feature-copy">
+                    <h4>New distribution channel</h4>
+                    <p>When someone asks their agent how to integrate with your product, a published skill means it already knows.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <div class="feature-icon">🏢</div>
+                  <div class="feature-copy">
+                    <h4>Internal skill libraries</h4>
+                    <p>Standardize AI usage with internal skills for coding conventions, deployment workflows, and review checklists.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section style="margin-bottom: 48px;">
+              <h3 class="section-title">How it works</h3>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-no">1</div>
+                  <strong>Connect GitHub</strong>
+                  <span>Link your account in settings</span>
+                </div>
+                <div class="step">
+                  <div class="step-no">2</div>
+                  <strong>Skills auto-claimed</strong>
+                  <span>We match your GitHub to published skills</span>
+                </div>
+                <div class="step">
+                  <div class="step-no">3</div>
+                  <strong>Track performance</strong>
+                  <span>See installs, ratings, and trends</span>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <h3 class="section-title">Instant sync with webhooks</h3>
+              <p class="doc-lead" style="font-size: 15px; margin-bottom: 18px;">By default, skills sync daily. Add a GitHub webhook to sync instantly on every push.</p>
+              <div class="number-list">
+                <div class="num-item"><div class="num-dot">1</div><div>Go to your repo's webhook settings</div></div>
+                <div class="num-item"><div class="num-dot">2</div><div>Set the Payload URL</div></div>
+              </div>
+              <div class="code">https://agentskill.sh/api/webhooks/github</div>
+              <div class="number-list">
+                <div class="num-item"><div class="num-dot">3</div><div>Content type: application/json · Events: Just the push event</div></div>
+              </div>
+              <div class="cta-box">
+                <h4 style="margin: 0 0 8px; font-size: 22px;">Start tracking your skills</h4>
+                <p class="muted" style="margin: 0 0 16px;">Connect GitHub and claim your skills in seconds.</p>
+                <a class="action-btn primary" href="#">Connect GitHub</a>
+              </div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <section class="mock-page" id="skillsets">
+        <div class="page-tag">Skillsets</div>
+        <div class="page-shell">
+          <section class="narrow-page">
+            <div class="header-row">
+              <div>
+                <h2 class="doc-title small">Skillsets</h2>
+                <p class="doc-lead" style="font-size: 15px;">Curated bundles of related skills. Install them all at once.</p>
+              </div>
+              <a class="action-btn primary" href="#">Create a Skillset</a>
+            </div>
+
+            <div class="search-line">
+              <input type="text" value="" placeholder="Search skillsets..." />
+            </div>
+
+            <p class="muted" style="margin: 0 0 12px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;">Community Skillsets</p>
+
+            <div class="grid-3">
+              <a class="list-card skillset-card" href="#">
+                <div class="owner-line">TojotheTerror /</div>
+                <div class="skillset-title">Claude Skills</div>
+                <p>Skills for use with Claude.ai and Claude Code</p>
+                <div class="meta-line">
+                  <span>12 skills</span>
+                  <span class="score-pills">
+                    <span class="pill yellow">79</span>
+                    <span class="pill green">100</span>
+                  </span>
+                </div>
+              </a>
+
+              <a class="list-card skillset-card" href="#">
+                <div class="owner-line">romainsimon /</div>
+                <div class="skillset-title">📎 Paperasse</div>
+                <p>Des skills pour automatiser la bureaucratie française.</p>
+                <div class="meta-line">
+                  <span>5 skills</span>
+                  <span class="score-pills">
+                    <span class="pill green">92</span>
+                    <span class="pill green">96</span>
+                  </span>
+                </div>
+              </a>
+
+              <a class="list-card skillset-card" href="#">
+                <div class="owner-line">丁梽豪 /</div>
+                <div class="skillset-title">marketing skills</div>
+                <p>市场拓展技能（市场分析、产品资料展示、内容推广等）</p>
+                <div class="meta-line">
+                  <span>15 skills</span>
+                  <span class="score-pills">
+                    <span class="pill green">87</span>
+                    <span class="pill green">95</span>
+                  </span>
+                </div>
+              </a>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="mock-page" id="reviews">
+        <div class="page-tag">Reviews</div>
+        <div class="page-shell">
+          <section class="narrow-page">
+            <div style="margin-bottom: 18px;">
+              <h2 class="doc-title small">Reviews</h2>
+              <p class="doc-lead" style="font-size: 15px;">Recent reviews and feedback from the community.</p>
+            </div>
+
+            <div class="review-list">
+              <div class="review-row">
+                <div class="review-main">
+                  <div class="avatar"></div>
+                  <div>
+                    <div class="review-head">
+                      <strong>romainsimon</strong>
+                      <span class="review-stars">★★★★★</span>
+                      <span class="muted">2d</span>
+                    </div>
+                    <div class="review-body">Remplace ton comptable</div>
+                  </div>
+                </div>
+                <div class="review-card">
+                  <div class="owner-line">romainsimon /</div>
+                  <div class="skillset-title">comptable</div>
+                  <p class="muted" style="margin: 8px 0 12px; font-size: 13px; line-height: 1.7;">AI-powered accounting assistant for French businesses.</p>
+                  <div class="meta-line">
+                    <span>5.0 · 1 review</span>
+                    <span class="pill green">94</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="review-row">
+                <div class="review-main">
+                  <div class="avatar"></div>
+                  <div>
+                    <div class="review-head">
+                      <strong>eamanc-lab</strong>
+                      <span class="review-stars">★★★★★</span>
+                      <span class="muted">4d</span>
+                    </div>
+                    <div class="review-body">it's amazing</div>
+                  </div>
+                </div>
+                <div class="review-card">
+                  <div class="owner-line">eamanc-lab /</div>
+                  <div class="skillset-title">openclaw-persona-forge</div>
+                  <p class="muted" style="margin: 8px 0 12px; font-size: 13px; line-height: 1.7;">Creates unique lobster character profiles for OpenClaw AI agents.</p>
+                  <div class="meta-line">
+                    <span>5.0 · 1 review</span>
+                    <span class="pill red">50</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="review-row">
+                <div class="review-main">
+                  <div class="avatar"></div>
+                  <div>
+                    <div class="review-head">
+                      <strong>Eric Cappannelli</strong>
+                      <span class="review-stars">★★★★★</span>
+                      <span class="muted">9d</span>
+                    </div>
+                    <div class="review-body">Excellent workflow and very usable out of the box.</div>
+                  </div>
+                </div>
+                <div class="review-card">
+                  <div class="owner-line">obra /</div>
+                  <div class="skillset-title">systematic-debugging</div>
+                  <p class="muted" style="margin: 8px 0 12px; font-size: 13px; line-height: 1.7;">Structured debugging workflow for coding agents.</p>
+                  <div class="meta-line">
+                    <span>5.0 · 18 reviews</span>
+                    <span class="pill green">100</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="mock-page" id="submit">
+        <div class="page-tag">Submit</div>
+        <div class="page-shell">
+          <section class="narrow-page" style="max-width: 760px;">
+            <div style="max-width: 640px;">
+              <h2 class="doc-title small">Submit a Skill</h2>
+              <p class="doc-lead" style="font-size: 15px;">Import from a GitHub repository or paste a direct link to any SKILL.md file.</p>
+            </div>
+
+            <div class="form-card" style="padding: 18px; margin-top: 24px;">
+              <div class="segmented">
+                <span class="active">GitHub Repository</span>
+                <span>Direct URL</span>
+              </div>
+              <div class="input-row">
+                <input type="text" value="" placeholder="owner/repo or https://github.com/owner/repo" />
+              </div>
+              <div class="help-text">We'll scan the repo for all SKILL.md files and import them.</div>
+              <button class="submit-btn" type="button">Analyze &amp; Import</button>
+            </div>
+
+            <section style="margin-top: 40px;">
+              <h3 class="section-title" style="font-size: 22px;">Is this your skill?</h3>
+              <p class="doc-lead" style="font-size: 15px; margin-bottom: 18px;">Connect your GitHub account to verify ownership and unlock analytics.</p>
+              <div class="number-list">
+                <div class="num-item"><div class="num-dot">1</div><div>Connect GitHub in your account settings</div></div>
+                <div class="num-item"><div class="num-dot">2</div><div>Skills from your repos and orgs are auto-claimed</div></div>
+                <div class="num-item"><div class="num-dot">3</div><div>A verified badge appears on your profile and skill pages</div></div>
+              </div>
+            </section>
+
+            <section style="margin-top: 34px;">
+              <h3 class="section-title" style="font-size: 22px;">Keep it in sync</h3>
+              <p class="doc-lead" style="font-size: 15px; margin-bottom: 16px;">Skills imported from GitHub can stay up to date automatically.</p>
+              <div class="number-list">
+                <div class="num-item"><div class="num-dot">1</div><div>Daily sync: We check for changes every 24 hours.</div></div>
+                <div class="num-item"><div class="num-dot">2</div><div>Instant sync: Add a GitHub webhook and your skills update on every push.</div></div>
+              </div>
+              <div class="code">https://agentskill.sh/api/webhooks/github</div>
+              <div class="help-text">Settings → Webhooks → Add webhook. Content type: application/json. Events: push only.</div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        <strong>看这个地址：</strong> `https://findskill.top/brainstorm-growth-pages.html`
+        <br />
+        这次我已经按原站骨架收窄了：`install / codex / creators / submit` 是文档页，`skillsets / reviews` 是列表页。
+        <br />
+        回我：
+        <strong>`A`</strong> = 这版剩余页面结构对了
+        <strong>`B`</strong> = 还是不像
+        <strong>`C`</strong> = 某几页对，某几页不对，你点名我改
+      </div>
+    </main>
+  </body>
+</html>

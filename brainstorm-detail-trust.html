@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detail Tabs Mirror</title>
+    <style>
+      :root {
+        --bg: #0a0b0f;
+        --bg-soft: #0f1116;
+        --panel: #14171d;
+        --panel-2: #101319;
+        --panel-3: #171b22;
+        --line: #262b33;
+        --line-soft: #1e232b;
+        --text: #f3f6fb;
+        --muted: #9aa3b2;
+        --muted-2: #6b7380;
+        --accent: #f59e0b;
+        --accent-soft: rgba(245, 158, 11, 0.12);
+        --green: #22c55e;
+        --green-soft: rgba(34, 197, 94, 0.14);
+        --yellow: #facc15;
+        --yellow-soft: rgba(250, 204, 21, 0.12);
+        --orange: #fb923c;
+        --orange-soft: rgba(251, 146, 60, 0.14);
+        --red: #ef4444;
+        --red-soft: rgba(239, 68, 68, 0.12);
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top, rgba(245, 158, 11, 0.1), transparent 30%),
+          linear-gradient(180deg, #0b0d12 0%, #08090d 100%);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .shell {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        border-bottom: 1px solid var(--line-soft);
+        background: rgba(9, 11, 15, 0.86);
+        backdrop-filter: blur(18px);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .topbar-inner,
+      .wrap {
+        width: min(1240px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #f59e0b, #fb923c);
+        color: #1a1205;
+        font-size: 20px;
+        font-weight: 900;
+      }
+
+      .brand-name {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .search {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .search input {
+        width: 100%;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 0 86px 0 14px;
+        outline: none;
+      }
+
+      .search kbd {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 3px 6px;
+        font-size: 11px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .nav-link,
+      .nav-btn,
+      .sign-in {
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .nav-link:hover,
+      .nav-btn:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .nav-btn {
+        background: transparent;
+        cursor: default;
+      }
+
+      .sign-in {
+        border-color: rgba(245, 158, 11, 0.32);
+        color: #ffd493;
+      }
+
+      .wrap {
+        padding: 30px 0 56px;
+      }
+
+      .note {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        background: var(--accent-soft);
+        color: #ffd493;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .crumbs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 13px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        margin-bottom: 22px;
+      }
+
+      .crumb-owner {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .crumb-avatar {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, #f59e0b, #dc2626);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(300px, 372px);
+        gap: 30px;
+      }
+
+      .main-col,
+      .side-col {
+        min-width: 0;
+      }
+
+      .title {
+        margin: 0 0 12px;
+        font-size: 38px;
+        line-height: 1;
+        letter-spacing: -0.05em;
+      }
+
+      .desc {
+        margin: 0 0 22px;
+        color: #c5ccd8;
+        font-size: 18px;
+        line-height: 1.7;
+        max-width: 860px;
+      }
+
+      .section-kicker {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .install {
+        margin-bottom: 22px;
+      }
+
+      .install-command {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 58px;
+        padding: 0 18px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+      }
+
+      .install-command code {
+        flex: 1;
+        min-width: 0;
+        font: 600 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #f8fafc;
+      }
+
+      .secured {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: rgba(251, 146, 60, 0.12);
+        color: #fdba74;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .install-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .or {
+        color: var(--muted-2);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+
+      .ghost-btn {
+        flex: 1;
+        min-width: 0;
+        height: 46px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: #dde3ec;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .tabbar {
+        display: flex;
+        align-items: stretch;
+        gap: 2px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 18px;
+        overflow-x: auto;
+      }
+
+      .tab {
+        position: relative;
+        border: 0;
+        border-radius: 0;
+        padding: 0 18px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tab.active {
+        color: var(--text);
+      }
+
+      .tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--accent);
+      }
+
+      .tab-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1px solid transparent;
+      }
+
+      .tab-badge.green {
+        color: #86efac;
+        background: var(--green-soft);
+        border-color: rgba(34, 197, 94, 0.24);
+      }
+
+      .tab-badge.red {
+        color: #fca5a5;
+        background: var(--red-soft);
+        border-color: rgba(239, 68, 68, 0.22);
+      }
+
+      .panel {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.02));
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      .folder {
+        overflow: hidden;
+      }
+
+      .folder-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 18px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .folder-head .count {
+        margin-left: auto;
+        font-size: 12px;
+      }
+
+      .folder-list {
+        border-top: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .file-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        color: #dbe2ec;
+        font-size: 14px;
+      }
+
+      .file-row + .file-row {
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .file-meta {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .comments {
+        margin-top: 18px;
+        padding: 20px;
+      }
+
+      .comments-title,
+      .content-title {
+        margin: 0 0 14px;
+        font-size: 14px;
+        font-weight: 800;
+        color: #d6dde8;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .signin-box {
+        padding: 16px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .empty-box {
+        padding: 26px 12px 4px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .summary {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        padding: 22px;
+        margin-bottom: 18px;
+      }
+
+      .score-core {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 210px;
+        padding-right: 22px;
+        border-right: 1px solid var(--line);
+      }
+
+      .score-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        font-weight: 900;
+      }
+
+      .score-icon.green {
+        color: #86efac;
+        background: var(--green-soft);
+      }
+
+      .score-icon.red {
+        color: #fca5a5;
+        background: var(--red-soft);
+      }
+
+      .score-number {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .score-number strong {
+        font-size: 38px;
+        line-height: 1;
+        letter-spacing: -0.05em;
+      }
+
+      .score-number span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .score-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+
+      .summary p {
+        margin: 0;
+        color: #c8d0dc;
+        line-height: 1.8;
+        font-size: 14px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .metric-card {
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .metric-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .metric-name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .metric-state {
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .metric-state.good {
+        color: #86efac;
+      }
+
+      .metric-state.warn {
+        color: #fde047;
+      }
+
+      .metric-score {
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .metric-score.good {
+        color: #86efac;
+      }
+
+      .metric-score.warn {
+        color: #fde047;
+      }
+
+      .progress {
+        height: 6px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .progress > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+      }
+
+      .progress .good {
+        background: var(--green);
+      }
+
+      .progress .warn {
+        background: var(--yellow);
+      }
+
+      .metric-desc {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      .checks,
+      .pattern-card,
+      .categories,
+      .issues {
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+
+      .checks-grid,
+      .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .check,
+      .category {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: #d6dde8;
+        font-size: 12px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      .dot.green {
+        background: var(--green);
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+      }
+
+      .dot.orange {
+        background: var(--orange);
+        box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.12);
+      }
+
+      .category {
+        justify-content: space-between;
+      }
+
+      .category-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .issue-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: -2px 0 16px;
+      }
+
+      .chip {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .chip.active {
+        background: #f3f6fb;
+        color: #0b0d12;
+      }
+
+      .chip.orange {
+        background: var(--orange-soft);
+        color: #fdba74;
+      }
+
+      .chip.yellow {
+        background: var(--yellow-soft);
+        color: #fde047;
+      }
+
+      .issue-card {
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid transparent;
+        margin-bottom: 14px;
+      }
+
+      .issue-card.orange {
+        border-color: rgba(251, 146, 60, 0.24);
+        background: rgba(251, 146, 60, 0.08);
+      }
+
+      .issue-card.yellow {
+        border-color: rgba(250, 204, 21, 0.22);
+        background: rgba(250, 204, 21, 0.08);
+      }
+
+      .issue-head {
+        display: flex;
+        align-items: start;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .issue-main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .severity {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .severity.orange {
+        color: #fdba74;
+        background: rgba(251, 146, 60, 0.12);
+      }
+
+      .severity.yellow {
+        color: #fde047;
+        background: rgba(250, 204, 21, 0.12);
+      }
+
+      .issue-line {
+        margin-left: auto;
+        color: var(--muted);
+        font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .issue-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+
+      .issue-name {
+        color: #e5eaf2;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .issue-copy {
+        color: #d3d9e4;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .source-box {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(11, 13, 18, 0.28);
+      }
+
+      .source-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--muted);
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .source-top span:last-child {
+        margin-left: auto;
+      }
+
+      .source-code {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+
+      .line-no {
+        padding: 10px 12px;
+        color: #7d8796;
+        text-align: right;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .line-code {
+        padding: 10px 14px;
+        color: #f8d08d;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .pattern-name {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 6px;
+      }
+
+      .pattern-copy,
+      .footline {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .footline {
+        padding: 16px 18px;
+      }
+
+      .side-stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .side-card {
+        padding: 18px;
+      }
+
+      .side-install {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .side-install-copy {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .side-install strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 14px;
+      }
+
+      .side-install code {
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--muted);
+      }
+
+      .side-btn-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .primary-btn {
+        flex: 1;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: #f1f5f9;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .side-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .kv {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #d6dde8;
+        font-size: 14px;
+      }
+
+      .kv-label {
+        color: var(--muted);
+      }
+
+      .stars {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .star-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .star {
+        width: 16px;
+        height: 16px;
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .star.muted {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 6px;
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .tag {
+        padding: 6px 9px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .repo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line-soft);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .footer-note {
+        margin-top: 28px;
+        padding: 18px 20px;
+        border: 1px solid rgba(245, 158, 11, 0.16);
+        border-radius: 16px;
+        background: rgba(245, 158, 11, 0.08);
+        color: #f6d39e;
+        line-height: 1.75;
+      }
+
+      .footer-note strong {
+        color: #fff1d2;
+      }
+
+      @media (max-width: 1080px) {
+        .topbar-inner {
+          flex-wrap: wrap;
+        }
+
+        .nav {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .wrap,
+        .topbar-inner {
+          width: min(100% - 24px, 1240px);
+        }
+
+        .title {
+          font-size: 30px;
+        }
+
+        .desc {
+          font-size: 16px;
+        }
+
+        .install-command,
+        .install-actions,
+        .summary {
+          display: block;
+        }
+
+        .secured {
+          margin-top: 10px;
+        }
+
+        .ghost-btn {
+          width: 100%;
+          margin-top: 10px;
+        }
+
+        .score-core {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding-right: 0;
+          padding-bottom: 18px;
+          margin-bottom: 18px;
+        }
+
+        .grid-2,
+        .checks-grid,
+        .categories-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="brand-mark">S</div>
+            <div class="brand-name">findskill.top</div>
+          </div>
+          <label class="search">
+            <input type="search" value="" placeholder="Search..." />
+            <kbd>⌘K</kbd>
+          </label>
+          <nav class="nav" aria-label="Global">
+            <a class="nav-link" href="#">Install</a>
+            <a class="nav-link" href="#">Readme</a>
+            <button class="nav-btn" type="button">Browse</button>
+            <a class="nav-link" href="#">+</a>
+            <a class="nav-link" href="#">Theme</a>
+            <a class="sign-in" href="#">Sign in</a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="wrap">
+        <div class="note">Detail + Trust Tabs Mirror</div>
+
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <span>Skills</span>
+          <span>/</span>
+          <span class="crumb-owner">
+            <span class="crumb-avatar"></span>
+            <span>openclaw</span>
+          </span>
+          <span>/</span>
+          <span>acp-router</span>
+        </nav>
+
+        <div class="layout">
+          <section class="main-col">
+            <h1 class="title">acp-router</h1>
+            <p class="desc">
+              Routes plain-language requests for various coding agents into OpenClaw ACP runtime sessions or direct
+              acpx-driven sessions.
+            </p>
+
+            <section class="install">
+              <div class="section-kicker">Install this skill</div>
+              <div class="install-command">
+                <code>/learn @openclaw/acp-router</code>
+                <span class="secured">secured</span>
+              </div>
+              <div class="install-actions">
+                <span class="or">or</span>
+                <button class="ghost-btn" type="button">Copy install prompt for AI agents</button>
+                <button class="ghost-btn" type="button">Download skill</button>
+              </div>
+            </section>
+
+            <nav class="tabbar" aria-label="Detail tabs">
+              <button class="tab active" data-tab-target="source" type="button">Source</button>
+              <button class="tab" data-tab-target="quality" type="button">
+                Quality
+                <span class="tab-badge green">83</span>
+              </button>
+              <button class="tab" data-tab-target="security" type="button">
+                Security
+                <span class="tab-badge red">25</span>
+              </button>
+            </nav>
+
+            <section class="tab-panel active" data-tab-panel="source">
+              <div class="panel folder">
+                <div class="folder-head">
+                  <span>acp-router</span>
+                  <span class="count">1 files</span>
+                </div>
+                <div class="folder-list">
+                  <div class="file-row">
+                    <span>▸</span>
+                    <span>SKILL.md</span>
+                    <span class="file-meta">7.6 KB</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel comments">
+                <h2 class="comments-title">Comments</h2>
+                <div class="signin-box">Sign in to leave a comment. <strong>Sign in</strong></div>
+                <div class="empty-box">No comments yet. Be the first to comment!</div>
+              </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="quality">
+              <div class="panel summary">
+                <div class="score-core">
+                  <div class="score-icon green">✦</div>
+                  <div>
+                    <div class="score-number">
+                      <strong style="color: var(--green);">83</strong>
+                      <span>/100</span>
+                    </div>
+                    <div class="score-label">Quality score</div>
+                  </div>
+                </div>
+                <p>
+                  The <strong>acp-router</strong> skill scored <strong style="color: #86efac;">83/100</strong>
+                  (excellent) in automated quality review, with a combined dimension score of <strong>10/12</strong>.
+                  Strongest in <strong>implementation</strong>, with room to improve in
+                  <strong>discovery</strong>. Uses the <strong>tool wrapper</strong> design pattern.
+                </p>
+              </div>
+
+              <div class="panel checks">
+                <h2 class="content-title">Score Breakdown</h2>
+                <div class="grid-2">
+                  <div class="metric-card">
+                    <div class="metric-head">
+                      <div>
+                        <div class="metric-name">Discovery</div>
+                        <div class="metric-state warn">Good</div>
+                      </div>
+                      <div class="metric-score warn">2/3</div>
+                    </div>
+                    <div class="progress"><span class="warn" style="width: 66.6666%;"></span></div>
+                    <div class="metric-desc">Can an agent find and select this skill at the right moment?</div>
+                  </div>
+
+                  <div class="metric-card">
+                    <div class="metric-head">
+                      <div>
+                        <div class="metric-name">Implementation</div>
+                        <div class="metric-state good">Excellent</div>
+                      </div>
+                      <div class="metric-score good">3/3</div>
+                    </div>
+                    <div class="progress"><span class="good" style="width: 100%;"></span></div>
+                    <div class="metric-desc">Are the instructions clear, actionable, and well-calibrated for an LLM?</div>
+                  </div>
+
+                  <div class="metric-card">
+                    <div class="metric-head">
+                      <div>
+                        <div class="metric-name">Structure</div>
+                        <div class="metric-state good">Excellent</div>
+                      </div>
+                      <div class="metric-score good">3/3</div>
+                    </div>
+                    <div class="progress"><span class="good" style="width: 100%;"></span></div>
+                    <div class="metric-desc">Does the skill follow the SKILL.md specification correctly?</div>
+                  </div>
+
+                  <div class="metric-card">
+                    <div class="metric-head">
+                      <div>
+                        <div class="metric-name">Expertise</div>
+                        <div class="metric-state warn">Good</div>
+                      </div>
+                      <div class="metric-score warn">2/3</div>
+                    </div>
+                    <div class="progress"><span class="warn" style="width: 66.6666%;"></span></div>
+                    <div class="metric-desc">Does this contain real domain knowledge, or is it generic LLM output?</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel checks">
+                <h2 class="content-title">Structural Checks</h2>
+                <div class="checks-grid">
+                  <div class="check"><span class="dot green"></span><span>Valid YAML frontmatter found</span></div>
+                  <div class="check"><span class="dot green"></span><span>Frontmatter has name field</span></div>
+                  <div class="check"><span class="dot green"></span><span>Frontmatter has description field</span></div>
+                  <div class="check"><span class="dot green"></span><span>Content length: 7795 chars</span></div>
+                  <div class="check"><span class="dot green"></span><span>Body: 214 lines</span></div>
+                  <div class="check"><span class="dot green"></span><span>Has trigger context or "Use when" clause</span></div>
+                </div>
+              </div>
+
+              <div class="panel pattern-card">
+                <h2 class="content-title">Design Pattern</h2>
+                <p class="pattern-name">Tool Wrapper</p>
+                <p class="pattern-copy">
+                  The skill mostly orchestrates external commands and runtime sessions, so the review identifies it as
+                  a tool-wrapper pattern rather than a workflow or policy skill.
+                </p>
+              </div>
+
+              <div class="panel footline">Reviewed on Mar 19, 2026 · How scoring works</div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="security">
+              <div class="panel summary">
+                <div class="score-core">
+                  <div class="score-icon red">!</div>
+                  <div>
+                    <div class="score-number">
+                      <strong style="color: var(--red);">25</strong>
+                      <span>/100</span>
+                    </div>
+                    <div class="score-label">Security score</div>
+                  </div>
+                </div>
+                <p>
+                  The <strong>acp-router</strong> skill was audited on <strong>Mar 3, 2026</strong> and we found
+                  <strong>9 security issues</strong> across <strong>2 threat categories</strong>, including
+                  <strong style="color: #fdba74;">3 high-severity</strong>. Review the findings below before
+                  installing.
+                </p>
+              </div>
+
+              <div class="panel categories">
+                <h2 class="content-title">Categories Tested</h2>
+                <div class="categories-grid">
+                  <div class="category">
+                    <div class="category-left"><span class="dot green"></span><span>Prompt Injection</span></div>
+                  </div>
+                  <div class="category">
+                    <div class="category-left"><span class="dot orange"></span><span>Command Injection</span></div>
+                    <strong style="color: #fdba74;">7</strong>
+                  </div>
+                  <div class="category">
+                    <div class="category-left"><span class="dot green"></span><span>Data Exfiltration</span></div>
+                  </div>
+                  <div class="category">
+                    <div class="category-left"><span class="dot green"></span><span>Credential Harvesting</span></div>
+                  </div>
+                  <div class="category">
+                    <div class="category-left"><span class="dot green"></span><span>Obfuscation</span></div>
+                  </div>
+                  <div class="category">
+                    <div class="category-left"><span class="dot orange"></span><span>Sensitive File Access</span></div>
+                    <strong style="color: #fdba74;">2</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel issues">
+                <h2 class="content-title">Security Issues</h2>
+                <div class="issue-toolbar">
+                  <span class="chip active">9</span>
+                  <span class="chip orange">3 high</span>
+                  <span class="chip yellow">6 medium</span>
+                </div>
+
+                <article class="issue-card orange">
+                  <div class="issue-head">
+                    <div class="issue-main">
+                      <div class="issue-title">
+                        <span class="severity orange">high</span>
+                        <span class="issue-name">Command Injection</span>
+                        <span class="issue-line">line 98</span>
+                      </div>
+                      <div class="issue-copy">Template literal with variable interpolation in command context</div>
+                    </div>
+                  </div>
+                  <div class="source-box">
+                    <div class="source-top">
+                      <span>Source</span>
+                      <span>SKILL.md</span>
+                    </div>
+                    <div class="source-code">
+                      <div class="line-no">98</div>
+                      <div class="line-code">- verify `${ACPX_CMD} --version`</div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="issue-card orange">
+                  <div class="issue-head">
+                    <div class="issue-main">
+                      <div class="issue-title">
+                        <span class="severity orange">high</span>
+                        <span class="issue-name">Command Injection</span>
+                        <span class="issue-line">line 214</span>
+                      </div>
+                      <div class="issue-copy">Template literal with variable interpolation in command context</div>
+                    </div>
+                  </div>
+                  <div class="source-box">
+                    <div class="source-top">
+                      <span>Source</span>
+                      <span>SKILL.md</span>
+                    </div>
+                    <div class="source-code">
+                      <div class="line-no">214</div>
+                      <div class="line-code">- `NO_SESSION`: run `${ACPX_CMD} &lt;agent&gt; sessions new --name &lt;sessionName&gt;` then retry prompt.</div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="issue-card yellow">
+                  <div class="issue-head">
+                    <div class="issue-main">
+                      <div class="issue-title">
+                        <span class="severity yellow">medium</span>
+                        <span class="issue-name">Sensitive File Access</span>
+                        <span class="issue-line">line 200</span>
+                      </div>
+                      <div class="issue-copy">Access to hidden dotfiles in home directory</div>
+                    </div>
+                  </div>
+                  <div class="source-box">
+                    <div class="source-top">
+                      <span>Source</span>
+                      <span>SKILL.md</span>
+                    </div>
+                    <div class="source-code">
+                      <div class="line-no">200</div>
+                      <div class="line-code">If `~/.acpx/config.json` overrides `agents`, those overrides replace defaults.</div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </section>
+
+          <aside class="side-col">
+            <div class="side-stack">
+              <div class="panel side-card">
+                <div class="side-install">
+                  <div class="side-install-copy">
+                    <strong>Install this skill with one command</strong>
+                    <code>/learn @openclaw/acp-router</code>
+                  </div>
+                  <span style="color: var(--accent);">›</span>
+                </div>
+
+                <div class="side-btn-row">
+                  <button class="primary-btn" type="button">Add to skillset</button>
+                  <button class="icon-btn" type="button">?</button>
+                </div>
+              </div>
+
+              <div class="panel side-card">
+                <div class="side-list">
+                  <div class="kv">
+                    <span class="kv-label">GitHub Stars</span>
+                    <span class="stars">GitHub 276.7K</span>
+                  </div>
+
+                  <div class="kv">
+                    <span class="kv-label">Rate this skill</span>
+                    <span class="star-row">
+                      <span class="star muted"></span>
+                      <span class="star muted"></span>
+                      <span class="star muted"></span>
+                      <span class="star muted"></span>
+                      <span class="star muted"></span>
+                    </span>
+                  </div>
+
+                  <div class="kv">
+                    <span class="kv-label">Category</span>
+                    <span>development</span>
+                  </div>
+
+                  <div class="kv">
+                    <span class="kv-label">Updated</span>
+                    <span>March 28, 2026</span>
+                  </div>
+
+                  <div class="tags">
+                    <span class="tag">openclaw</span>
+                    <span class="tag">api</span>
+                    <span class="tag">backend</span>
+                    <span class="tag">ml-ai-engineer</span>
+                    <span class="tag">backend-developer</span>
+                    <span class="tag">development</span>
+                  </div>
+
+                  <div class="repo">
+                    <span>GitHub</span>
+                    <span style="color: var(--text);">openclaw/openclaw</span>
+                    <span style="margin-left: auto;">↗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="footer-note">
+          <strong>看这个地址：</strong> `https://findskill.top/brainstorm-detail-trust.html`
+          <br />
+          回我：
+          <strong>`A`</strong> = 这次 detail 页和 3 个 tab 结构对了
+          <strong>`B`</strong> = 还是不像，我继续对齐
+          <strong>`C`</strong> = tab 对了，但具体内容块还要改
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const tabs = Array.from(document.querySelectorAll("[data-tab-target]"));
+      const panels = Array.from(document.querySelectorAll("[data-tab-panel]"));
+
+      function activateTab(name) {
+        tabs.forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.tabTarget === name);
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle("active", panel.dataset.tabPanel === name);
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget));
+      });
+    </script>
+  </body>
+</html>
